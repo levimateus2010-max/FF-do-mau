@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Gamer Pro</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #020617, #0f172a);
+  color: white;
+}
+
+/* Layout */
+.container {
+  display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 230px;
+  height: 100vh;
+  background: rgba(2,6,23,0.8);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-right: 1px solid #22c55e33;
+}
+
+.sidebar h2 {
+  color: #22c55e;
+  margin-bottom: 20px;
+}
+
+.menu-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  background: transparent;
+  border: 1px solid #22c55e44;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.menu-btn:hover {
+  background: #22c55e22;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 30px;
+}
+
+/* Cards */
+.card {
+  background: rgba(30,41,59,0.6);
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 20px #22c55e22;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Slider */
+.slider-group {
+  margin: 15px 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+.value {
+  font-size: 14px;
+  color: #22c55e;
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
+
+.switch input { display: none; }
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  background: #444;
+  border-radius: 25px;
+  width: 100%;
+  height: 100%;
+  transition: 0.4s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 4px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.4s;
+}
+
+input:checked + .slider {
+  background: #22c55e;
+}
+
+input:checked + .slider::before {
+  transform: translateX(24px);
+}
+
+/* Buttons */
+.btn {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.apply {
+  background: #22c55e;
+  color: black;
+}
+
+.reset {
+  background: #ef4444;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="sidebar">
+    <h2>Fluorite Pro</h2>
+    <button class="menu-btn" onclick="showTab('sens')">Sensibilidade</button>
+    <button class="menu-btn" onclick="showTab('perf')">Desempenho</button>
+  </div>
+
+  <div class="main">
+
+    <!-- Sensibilidade -->
+    <div id="sens" class="card">
+      <h3>Sensibilidade</h3>
+
+      <div class="slider-group">
+        <label>Geral: <span id="geralVal" class="value"></span></label>
+        <input type="range" id="geral" min="0" max="100">
+      </div>
+
+      <div class="slider-group">
+        <label>Red Dot: <span id="redVal" class="value"></span></label>
+        <input type="range" id="red" min="0" max="100">
+      </div>
+
+      <button class="btn apply" onclick="save()">Salvar</button>
+      <button class="btn reset" onclick="reset()">Resetar</button>
+    </div>
+
+    <!-- Desempenho -->
+    <div id="perf" class="card" style="display:none;">
+      <h3>Desempenho</h3>
+
+      <label>FPS Boost</label>
+      <label class="switch">
+        <input type="checkbox" id="fps">
+        <span class="slider"></span>
+      </label>
+
+      <br><br>
+
+      <label>Modo Ultra</label>
+      <label class="switch">
+        <input type="checkbox" id="ultra">
+        <span class="slider"></span>
+      </label>
+
+      <br><br>
+
+      <button class="btn apply" onclick="save()">Salvar</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const sliders = ["geral", "red"];
+
+// Atualizar valores
+sliders.forEach(id => {
+  const el = document.getElementById(id);
+  const val = document.getElementById(id+"Val");
+
+  el.oninput = () => val.innerText = el.value;
+});
+
+// Tabs
+function showTab(tab) {
+  document.getElementById("sens").style.display = "none";
+  document.getElementById("perf").style.display = "none";
+  document.getElementById(tab).style.display = "block";
+}
+
+// Salvar
+function save() {
+  const data = {
+    geral: geral.value,
+    red: red.value,
+    fps: fps.checked,
+    ultra: ultra.checked
+  };
+  localStorage.setItem("config", JSON.stringify(data));
+  alert("Salvo!");
+}
+
+// Carregar
+function load() {
+  const data = JSON.parse(localStorage.getItem("config"));
+  if (!data) return;
+
+  geral.value = data.geral;
+  red.value = data.red;
+  fps.checked = data.fps;
+  ultra.checked = data.ultra;
+
+  sliders.forEach(id => {
+    document.getElementById(id+"Val").innerText =
+      document.getElementById(id).value;
+  });
+}
+
+// Reset
+function reset() {
+  localStorage.clear();
+  location.reload();
+}
+
+load();
+</script>
+
+</body>
+</html>
